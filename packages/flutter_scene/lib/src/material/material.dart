@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'dart:typed_data';
 
 import 'package:flutter_scene/src/gpu/gpu.dart' as gpu;
 import 'package:flutter_scene/src/light.dart';
+import 'package:flutter_scene/src/material/brdf_lut_data.dart';
 import 'package:flutter_scene/src/material/dfg_lut.dart';
 
 import 'package:flutter_scene/src/material/environment.dart';
@@ -149,14 +151,15 @@ abstract class Material {
     return _defaultEnvironmentMap ??= EnvironmentMap.studio();
   }
 
-  /// Builds the BRDF lookup texture used by the PBR fragment shader's
-  /// split-sum specular IBL (see [buildBrdfLutTexture]).
+  /// Loads the prebaked BRDF lookup texture used by the PBR fragment
+  /// shader's split-sum specular IBL (see [computeBrdfLutBytes]).
   ///
   /// Called by the [Scene] constructor; rendering is gated on the returned
-  /// [Future] completing. The texture is built once and reused.
-  static Future<void> initializeStaticResources() {
-    _brdfLutTexture ??= buildBrdfLutTexture();
-    return Future<void>.value();
+  /// [Future] completing. The texture is loaded once and reused.
+  static Future<void> initializeStaticResources() async {
+    if (_brdfLutTexture != null) return;
+    final bytes = await rootBundle.load(brdfLutAssetKey);
+    _brdfLutTexture ??= createBrdfLutTexture(bytes);
   }
 
   /// The name of this material, used for identification.

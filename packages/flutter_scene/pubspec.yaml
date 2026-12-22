@@ -68,3 +68,5 @@ flutter:
     # A bundled sample environment, loadable via EnvironmentMap.fromAssets.
     # (The zero-config default is the procedural EnvironmentMap.studio().)
     - assets/royal_esplanade.png
+    # The BRDF lookup table, baked by tool/generate_brdf_lut.dart.
+    - assets/brdf_lut.bin
